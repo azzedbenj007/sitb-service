@@ -99,6 +99,7 @@
   #rq-etat.succes, #adm-forme-etat.succes { color: var(--vert); }
   #bandeau-admin { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--bleu-fort); font-weight: 600; font-size: 14px; }
   .ajout-ligne { margin-top: 10px; }
+  .tout-fait { width: 100%; margin: 0 0 12px; }
   .ligne-suppr { display: flex; gap: 8px; align-items: center; }
   .ligne-suppr .libre { flex: 1; min-width: 0; }
   .adm-op { display: grid; grid-template-columns: minmax(0, 1fr) 130px 44px 44px; gap: 8px; margin-bottom: 8px; }
@@ -490,6 +491,21 @@
 
   function rendreSections() {
     var c = $('sections'); c.textContent = '';
+    if (role === 'admin' && etat.instances.length) {
+      var tout = el('button', 'secondaire tout-fait', 'Sélectionner tous (Fait)'); tout.type = 'button';
+      tout.title = 'Administrateur : marquer « Fait » toutes les opérations des équipements sélectionnés';
+      tout.addEventListener('click', function () {
+        etat.instances.forEach(function (inst) {
+          operationsDe(inst).forEach(function (o) {
+            var r = inst.operations[o.id] || (inst.operations[o.id] = { statut: '', remarque: '' });
+            r.statut = 'fait';
+          });
+        });
+        rendre(); modifie();
+        message('', 'Toutes les opérations des équipements sélectionnés sont cochées « Fait ».');
+      });
+      c.appendChild(tout);
+    }
     modele.types.forEach(function (t) {
       etat.instances.filter(function (i) { return i.type === t.id; }).forEach(function (inst) {
         var d = el('details', 'bloc'); d.open = true; d.id = 'sec-' + inst.uid;
