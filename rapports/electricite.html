@@ -506,9 +506,9 @@
 
   function rendreSections() {
     var c = $('sections'); c.textContent = '';
-    if (role === 'admin' && etat.instances.length) {
+    if (etat.instances.length) {
       var tout = el('button', 'secondaire tout-fait', 'Sélectionner tous (Fait)'); tout.type = 'button';
-      tout.title = 'Administrateur : marquer « Fait » toutes les opérations des équipements sélectionnés';
+      tout.title = 'Marquer « Fait » toutes les opérations des équipements sélectionnés';
       tout.addEventListener('click', function () {
         etat.instances.forEach(function (inst) {
           operationsDe(inst).forEach(function (o) {
