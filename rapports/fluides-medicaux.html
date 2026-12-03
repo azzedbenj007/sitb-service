@@ -171,6 +171,8 @@
     </section>
     <section>
       <h2>Sous-systèmes</h2>
+      <p class="aide">Cochez les sous-systèmes visibles par les utilisateurs. Un sous-système décoché reste visible pour vous seul.</p>
+      <div class="cases ajout-ligne" id="adm-visibles"></div>
       <div id="adm-types"></div>
       <button type="button" class="secondaire" id="adm-ajout-type">Ajouter un sous-système</button>
     </section>
@@ -317,6 +319,8 @@
   }
 
   function typeDe(id) { return modele.types.filter(function (t) { return t.id === id; })[0]; }
+  function visible(t) { return !!t && (role === 'admin' || !t.masque); }
+  function typeVisible(id) { return visible(typeDe(id)); }
   function rangPeriode() {
     var p = modele.periodicites.filter(function (x) { return x.code === $('periodicite').value; })[0];
     return p ? p.rang : 1;
@@ -404,8 +408,10 @@
     modele.resultats.forEach(function (r) { res.appendChild(el('option', '', r)); });
     if (perAvant) per.value = perAvant;
     if (resAvant) res.value = resAvant;
+    etat.types = etat.types.filter(typeVisible);
+    etat.instances = etat.instances.filter(function (i) { return typeVisible(i.type); });
     var boite = $('sous-systemes'); boite.textContent = '';
-    modele.types.forEach(function (t) {
+    modele.types.filter(visible).forEach(function (t) {
       var l = el('label', 'case');
       var c = el('input'); c.type = 'checkbox'; c.value = t.id; c.checked = etat.types.indexOf(t.id) >= 0;
       c.addEventListener('change', function () {
@@ -417,7 +423,9 @@
         } else { etat.types.push(t.id); }
         rendre(); modifie();
       });
-      l.appendChild(c); l.appendChild(document.createTextNode(t.titre)); boite.appendChild(l);
+      var nom = el('span', '', t.titre);
+      if (t.masque) nom.appendChild(el('small', '', 'Masqué aux utilisateurs'));
+      l.appendChild(c); l.appendChild(nom); boite.appendChild(l);
     });
     afficherPieces(); afficherInfos();
   }
@@ -817,7 +825,7 @@
     var rempli = false;
     function remplir() {
       if (rempli) return; rempli = true;
-      d.appendChild(champAdmin('Nom du sous-système', t.titre, function (v) { t.titre = v; titre.textContent = v || 'Sans nom'; }));
+      d.appendChild(champAdmin('Nom du sous-système', t.titre, function (v) { t.titre = v; titre.textContent = v || 'Sans nom'; afficherVisibles(); }));
       d.appendChild(el('h3', '', 'Opérations'));
       var ops = el('div');
       t.operations.forEach(function (o) { ops.appendChild(ligneAdminOp(t, o, ops)); });
@@ -841,12 +849,20 @@
       var x = el('button', 'secondaire danger ajout-ligne', 'Supprimer ce sous-système'); x.type = 'button'; x.style.display = 'block';
       x.addEventListener('click', function () {
         if (!window.confirm('Supprimer ' + (t.titre || 'ce sous-système') + ' ?')) return;
-        adm.modele.types.splice(adm.modele.types.indexOf(t), 1); d.remove();
+        adm.modele.types.splice(adm.modele.types.indexOf(t), 1); d.remove(); afficherVisibles();
       });
       d.appendChild(x);
     }
     d.addEventListener('toggle', function () { if (d.open) remplir(); });
     return d;
+  }
+  function afficherVisibles() {
+    var b = $('adm-visibles'); b.textContent = '';
+    adm.modele.types.forEach(function (t) {
+      var l = el('label', 'case'), c = el('input'); c.type = 'checkbox'; c.checked = !t.masque;
+      c.addEventListener('change', function () { if (c.checked) delete t.masque; else t.masque = true; });
+      l.appendChild(c); l.appendChild(document.createTextNode(t.titre || 'Sans nom')); b.appendChild(l);
+    });
   }
   function lignes(v) { return v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
   function ligneAdminChamp(c) {
@@ -941,6 +957,7 @@
     $('adm-notif').checked = adm.notif.actif; $('adm-chat').value = adm.notif.chat_id || '';
     var c = $('adm-types'); c.textContent = '';
     adm.modele.types.forEach(function (t) { c.appendChild(blocType(t)); });
+    afficherVisibles();
     $('form').hidden = true; $('barre').hidden = true; $('bandeau-admin').hidden = true; $('admin').hidden = false;
     $('message').hidden = true; window.scrollTo(0, 0);
   }
@@ -1066,7 +1083,7 @@
     $('adm-ajout-type').addEventListener('click', function () {
       var t = { id: nouvelId('t'), titre: 'Nouveau sous-système', operations: [], equipements: [] };
       adm.modele.types.push(t);
-      var d = blocType(t); d.open = true; $('adm-types').appendChild(d);
+      var d = blocType(t); d.open = true; $('adm-types').appendChild(d); afficherVisibles();
     });
     $('btn-imprimer').addEventListener('click', async function () { if (enCours) return; var r = await obtenir(); if (r) imprimer(r); });
   }
