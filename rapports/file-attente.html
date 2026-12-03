@@ -469,7 +469,7 @@
     var sel = el('select'); sel.id = 'etat-' + inst.uid;
     var choix = el('option', '', 'Choisir'); choix.value = ''; sel.appendChild(choix);
     modele.etats.forEach(function (x) { sel.appendChild(el('option', '', x)); });
-    if (role === 'admin' && !inst.etat) {
+    if (!inst.etat) {
       var enService = modele.etats.filter(function (x) { return /en service/i.test(x); })[0];
       if (enService) inst.etat = enService;
     }
