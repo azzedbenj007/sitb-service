@@ -59,6 +59,10 @@
   .operation > input { margin-top: 9px; }
   .piece { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr) 44px; gap: 8px; margin-bottom: 8px; align-items: end; }
   .piece input { margin-top: 0; }
+  .info-supp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 44px; gap: 8px; margin-top: 10px; align-items: end; }
+  .info-supp input { margin-top: 0; }
+  .ajout-info { margin-top: 12px; }
+  .infos-titre { margin: 16px 0 0; }
   .retirer { min-height: 44px; border: 1px solid var(--bord); border-radius: 7px; background: var(--champ); color: var(--doux); font-size: 20px; cursor: pointer; }
   .secondaire { min-height: 44px; padding: 0 14px; border: 1px solid var(--bord); border-radius: 7px; background: transparent; color: var(--bleu-fort); font: inherit; font-weight: 600; cursor: pointer; }
   .logo-zone { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
@@ -117,6 +121,8 @@
     .choix button { flex: 1; }
     .piece { grid-template-columns: minmax(0, 1fr) 84px; }
     .piece .remarque { grid-column: 1 / 2; }
+    .info-supp { grid-template-columns: minmax(0, 1fr) 44px; margin-top: 16px; }
+    .info-supp .valeur { grid-column: 1 / 2; }
     .adm-op { grid-template-columns: minmax(0, 1fr) 44px 44px; padding-bottom: 8px; border-bottom: 1px solid var(--bord); }
     .adm-op input { grid-column: 1 / -1; }
     .adm-eq { grid-template-columns: minmax(0, 1fr) 44px; padding-bottom: 8px; border-bottom: 1px solid var(--bord); }
@@ -216,6 +222,9 @@
         </label>
         <label class="champ">Année<input id="annee" inputmode="numeric" maxlength="4" required></label>
       </div>
+      <p class="aide infos-titre">Autres informations (facultatif) : elles s'ajoutent à l'en-tête du rapport.</p>
+      <div id="infos-supp"></div>
+      <button type="button" class="secondaire ajout-info" id="ajout-info">Ajouter une information</button>
     </section>
     <section>
       <h2>Sous-systèmes du rapport</h2>
@@ -293,7 +302,7 @@
   var MAX_LIBRES = 20, role = 'technicien', rev = 0, notif = null, adm = null;
   var MAX_EQUIPEMENTS = 40, SEUIL_FILTRE = 12, DEFAUTS_SITE = {};
   var modele = null, dernier = null, enCours = false, pret = false, compteurUid = 0;
-  var etat = { types: [], instances: [], pieces: [] }, filtres = {};
+  var etat = { types: [], instances: [], pieces: [], infos_supp: [] }, filtres = {};
   var entete = { logos: {}, infos: '' };
 
   function $(id) { return document.getElementById(id); }
@@ -442,7 +451,7 @@
       });
       l.appendChild(c); l.appendChild(document.createTextNode(t.titre)); boite.appendChild(l);
     });
-    afficherPieces();
+    afficherPieces(); afficherInfos();
   }
 
   function rendre() { rendreArticles(); rendreSections(); $('champ-trimestre').hidden = $('periodicite').value !== 'T'; compter(); }
@@ -628,6 +637,18 @@
       d.appendChild(x); c.appendChild(d);
     });
   }
+  function afficherInfos() {
+    var c = $('infos-supp'); c.textContent = '';
+    etat.infos_supp.forEach(function (p, i) {
+      var d = el('div', 'info-supp');
+      var l = champPiece(p, 'libelle', 'Intitulé (ex. N° bon de commande)', 'text'); l.maxLength = 60; d.appendChild(l);
+      var v = champPiece(p, 'valeur', 'Valeur', 'text'); v.maxLength = 200; v.className = 'valeur'; d.appendChild(v);
+      var x = el('button', 'retirer', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Retirer cette information');
+      x.addEventListener('click', function () { etat.infos_supp.splice(i, 1); afficherInfos(); modifie(); });
+      d.appendChild(x); c.appendChild(d);
+    });
+    $('ajout-info').hidden = etat.infos_supp.length >= 10;
+  }
   function champPiece(p, cle, ph, type) {
     var i = el('input'); i.type = type; i.placeholder = ph; i.setAttribute('aria-label', ph); i.value = p[cle] || '';
     if (type === 'number') i.min = '1';
@@ -636,7 +657,7 @@
   }
 
   function charge() {
-    var d = { action: 'generer', nature: nature, meta: {}, types: etat.types, instances: etat.instances, pieces: etat.pieces, resultat: $('resultat').value, observation: $('observation').value, infos_societe: $('infos_societe').value };
+    var d = { action: 'generer', nature: nature, meta: {}, types: etat.types, instances: etat.instances, pieces: etat.pieces, infos_supp: etat.infos_supp, resultat: $('resultat').value, observation: $('observation').value, infos_societe: $('infos_societe').value };
     champsMeta().forEach(function (c) { d.meta[c] = $(c).value; });
     return d;
   }
@@ -775,6 +796,7 @@
       etat.types = Array.isArray(b.types) ? b.types : [];
       etat.instances = Array.isArray(b.instances) ? b.instances.filter(function (i) { return typeDe(i.type); }) : [];
       etat.pieces = Array.isArray(b.pieces) ? b.pieces : [];
+      etat.infos_supp = Array.isArray(b.infos_supp) ? b.infos_supp.slice(0, 10) : [];
     }
     construire();
     if (b) {
@@ -1085,6 +1107,10 @@
     });
     $('logo-societe').addEventListener('change', function () { chargerLogo(this, 'societe', 'zone-societe'); });
     $('logo-hopital').addEventListener('change', function () { chargerLogo(this, 'hopital', 'zone-hopital'); });
+    $('ajout-info').addEventListener('click', function () {
+      etat.infos_supp.push({ libelle: '', valeur: '' }); afficherInfos(); modifie();
+      var l = $('infos-supp').lastChild; if (l) l.querySelector('input').focus();
+    });
     $('ajout-piece').addEventListener('click', function () { etat.pieces.push({ designation: '', quantite: '1', remarques: '' }); afficherPieces(); modifie(); });
     $('nouveau').addEventListener('click', function () {
       if (!window.confirm('Effacer ce brouillon et commencer un nouveau rapport ?')) return;
