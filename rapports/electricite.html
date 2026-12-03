@@ -433,6 +433,10 @@
     var sel = el('select'); sel.id = 'etat-' + inst.uid;
     var choix = el('option', '', 'Choisir'); choix.value = ''; sel.appendChild(choix);
     modele.etats.forEach(function (x) { sel.appendChild(el('option', '', x)); });
+    if (role === 'admin' && !inst.etat) {
+      var enService = modele.etats.filter(function (x) { return /en service/i.test(x); })[0];
+      if (enService) inst.etat = enService;
+    }
     sel.value = inst.etat || '';
     sel.addEventListener('change', function () { inst.etat = sel.value; sel.classList.remove('invalide'); modifie(); });
     lab.appendChild(sel); d.appendChild(lab);
