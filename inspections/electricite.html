@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Inspection électricité | SITB</title>
+<style>
+  :root {
+    --fond: #f3f6fb; --panneau: #ffffff; --champ: #ffffff; --bord: #c9d5e4;
+    --texte: #16243a; --doux: #55647a; --bleu: #1565d8; --bleu-fort: #1258c0;
+    --vert: #157a4f; --rouge: #c8303a; --orange: #a65b00;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; padding-bottom: 120px; }
+  header { padding: 22px 16px 14px; max-width: 860px; margin: 0 auto; }
+  .surtitre { color: var(--bleu-fort); font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 4px 0 6px; }
+  header p { margin: 0; color: var(--doux); font-size: 15px; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  section, details.bloc { background: var(--panneau); border: 1px solid var(--bord); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  h3 { font-size: 15px; margin: 18px 0 8px; color: var(--bleu-fort); }
+  .aide { color: var(--doux); font-size: 14px; margin: -6px 0 12px; }
+  .grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .large { grid-column: 1 / -1; }
+  label.champ { display: block; font-size: 14px; color: var(--doux); }
+  input, select, textarea { width: 100%; margin-top: 4px; min-height: 44px; padding: 9px 10px; background: var(--champ); color: var(--texte); border: 1px solid var(--bord); border-radius: 7px; font: inherit; color-scheme: light; }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--bleu); outline-offset: 1px; }
+  .invalide { border-color: var(--rouge) !important; }
+  .cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .case { display: flex; gap: 9px; align-items: center; min-height: 44px; padding: 8px 10px; background: var(--champ); border: 1px solid var(--bord); border-radius: 7px; font-size: 15px; }
+  .case input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--bleu); }
+  .case small { display: block; color: var(--doux); font-size: 13px; }
+  summary { cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  summary small { color: var(--doux); font-weight: 400; display: block; }
+  details.bloc[open] > summary { margin-bottom: 12px; }
+  .badge { flex: none; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #eef2f8; color: var(--doux); white-space: nowrap; }
+  .badge.ok { background: #e3f3ea; color: var(--vert); }
+  .badge.ko { background: #fbe7e8; color: var(--rouge); }
+  .badge.gris { background: #f0efe9; color: var(--orange); }
+  .point { padding: 12px 0; border-top: 1px solid var(--bord); }
+  .point.premier { border-top: 0; padding-top: 4px; }
+  .ligne { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+  .libelle { font-size: 15px; }
+  .choix { display: flex; flex: none; border: 1px solid var(--bord); border-radius: 7px; overflow: hidden; }
+  .choix button { min-height: 44px; min-width: 64px; padding: 0 10px; border: 0; background: #eef2f8; color: var(--doux); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .choix button + button { border-left: 1px solid var(--bord); }
+  .choix button[aria-pressed="true"].c { background: var(--vert); color: #fff; }
+  .choix button[aria-pressed="true"].a { background: var(--rouge); color: #fff; }
+  .choix button[aria-pressed="true"].so { background: #6b778a; color: #fff; }
+  .point.a-revoir .choix { border-color: var(--rouge); }
+  .point > textarea { margin-top: 9px; }
+  .releve { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--bord); }
+  .releve small { display: block; color: var(--doux); font-size: 13px; }
+  .releve input { margin-top: 0; }
+  .releve.hors small { color: var(--rouge); font-weight: 600; }
+  .releve.hors input { border-color: var(--rouge); color: var(--rouge); }
+  .tete-eq { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-bottom: 8px; }
+  .tout { min-height: 44px; }
+  .principal { width: 100%; min-height: 50px; margin-top: 10px; border: 0; border-radius: 8px; background: var(--bleu); color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+  .principal:disabled { opacity: .6; cursor: wait; }
+  .secondaire { min-height: 44px; padding: 0 14px; border: 1px solid var(--bord); border-radius: 7px; background: transparent; color: var(--bleu-fort); font: inherit; font-weight: 600; cursor: pointer; }
+  .retirer { min-height: 44px; min-width: 44px; border: 1px solid var(--bord); border-radius: 7px; background: var(--champ); color: var(--doux); font-size: 20px; cursor: pointer; }
+  .danger { color: var(--rouge); border-color: var(--rouge); }
+  #message { border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; background: #e8f0fd; border: 1px solid #b9cff3; }
+  #message.erreur { background: #fdecee; border-color: #f0b9be; }
+  #message.succes { background: #e5f5ec; border-color: #a9dcbf; }
+  #message ul { margin: 8px 0 0; padding-left: 20px; }
+  #message .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  #barre { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(243,246,251,.96); border-top: 1px solid var(--bord); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  #barre .int { max-width: 860px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr; gap: 10px; align-items: center; }
+  #barre .principal { margin: 0; }
+  #compteur { grid-column: 1 / -1; font-size: 13px; color: var(--doux); text-align: center; }
+  #bandeau-admin { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--bleu-fort); font-weight: 600; font-size: 14px; }
+  .adm-ligne { display: grid; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .adm-pt { grid-template-columns: minmax(0, 1fr) 140px 44px; }
+  .adm-rl { grid-template-columns: minmax(0, 2fr) 70px 70px 70px 140px 44px; }
+  .adm-eq { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) 44px; }
+  .adm-ci { grid-template-columns: minmax(0, 1fr) 44px; }
+  .adm-ligne input, .adm-ligne select { margin-top: 0; }
+  #admin-barre { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 0; background: var(--fond); }
+  .vide { color: var(--doux); font-size: 14px; }
+  @media (max-width: 620px) {
+    .grille, .cases { grid-template-columns: minmax(0, 1fr); }
+    .ligne { flex-direction: column; align-items: stretch; gap: 8px; }
+    .choix button { flex: 1; }
+    .releve { grid-template-columns: minmax(0, 1fr) 120px; }
+    .adm-pt { grid-template-columns: minmax(0, 1fr) 44px; }
+    .adm-pt select { grid-column: 1; }
+    .adm-pt .retirer { grid-row: 1; grid-column: 2; }
+    .adm-rl, .adm-eq { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 8px; border-bottom: 1px solid var(--bord); }
+    .adm-rl > :first-child, .adm-eq > :first-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="surtitre">SITB · Visite d'inspection</div>
+  <h1>Inspection : électricité HTA et BT</h1>
+  <p>Rondes bimensuelles, mensuelles et trimestrielles des postes, groupes, onduleurs et tableaux</p>
+</header>
+<main>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+  <div id="bandeau-admin" hidden><span>Mode administrateur</span><button type="button" class="secondaire" id="btn-admin">Gérer le modèle</button></div>
+
+  <div id="admin" hidden>
+    <section>
+      <h2>Modèle de l'inspection</h2>
+      <p class="aide">Rien n'est appliqué avant « Enregistrer le modèle ». Les inspections déjà enregistrées ne changent pas.</p>
+      <label class="champ">Titre du rapport<input id="adm-titre" maxlength="200"></label>
+    </section>
+    <section>
+      <h2>Circuits (locaux ou zones de la ronde)</h2>
+      <p class="aide">Chaque équipement est rattaché à un circuit. Un circuit utilisé par un équipement ne peut pas être supprimé.</p>
+      <div id="adm-circuits"></div>
+      <button type="button" class="secondaire" id="adm-ajout-circuit">Ajouter un circuit</button>
+    </section>
+    <section>
+      <h2>Sous-systèmes</h2>
+      <p class="aide">Cochez les sous-systèmes visibles par les utilisateurs. Un sous-système décoché reste visible pour vous seul. Périodicité cumulative : un point bimensuel est aussi contrôlé aux visites mensuelles et trimestrielles.</p>
+      <div class="cases" id="adm-visibles" style="margin-bottom:12px"></div>
+      <div id="adm-types"></div>
+      <button type="button" class="secondaire" id="adm-ajout-type">Ajouter un sous-système</button>
+    </section>
+    <div id="admin-barre">
+      <button type="button" class="principal" id="adm-enregistrer" style="margin-top:0">Enregistrer le modèle</button>
+      <button type="button" class="secondaire" id="adm-fermer">Annuler</button>
+    </div>
+  </div>
+
+  <section id="acces" hidden>
+    <h2>Accès réservé</h2>
+    <form id="form-acces">
+      <label class="champ">Mot de passe<input id="code" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="principal">Accéder</button>
+    </form>
+  </section>
+  <p id="chargement" class="vide">Chargement…</p>
+
+  <form id="form" novalidate hidden>
+    <section>
+      <h2>Visite</h2>
+      <div class="grille">
+        <label class="champ">Technicien inspecteur<input id="inspecteur" maxlength="80" autocomplete="name" required></label>
+        <label class="champ">Périodicité de la visite<select id="periodicite" required></select></label>
+        <label class="champ large">Date<input id="date" type="date" required></label>
+        <label class="champ">Heure de début<input id="heure_debut" type="time" required></label>
+        <label class="champ">Heure de fin<input id="heure_fin" type="time" required></label>
+      </div>
+    </section>
+    <section>
+      <h2>Circuits inspectés</h2>
+      <p class="aide">Cochez les locaux ou zones visités. Leurs équipements s'affichent plus bas.</p>
+      <div class="cases" id="circuits"></div>
+    </section>
+    <div id="equipements"></div>
+    <section>
+      <h2>Observation générale</h2>
+      <label class="champ">Facultatif<textarea id="observation" maxlength="1500"></textarea></label>
+      <button type="button" class="secondaire" id="btn-apercu" style="margin-top:12px">Aperçu du PDF sans enregistrer</button>
+      <button type="button" class="secondaire danger" id="btn-vider" style="margin-top:12px">Effacer la saisie</button>
+    </section>
+  </form>
+</main>
+<div id="barre" hidden>
+  <div class="int">
+    <span id="compteur"></span>
+    <button type="button" class="secondaire" id="btn-haut">Haut</button>
+    <button type="button" class="principal" id="btn-envoyer">Enregistrer l'inspection</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SITE = 'electricite';
+  var BASE = 'https://n8n.srv881398.hstgr.cloud/webhook/inspection';
+  var CLE_CODE = 'sitb_insp_code', CLE_BROUILLON = 'sitb_insp_' + SITE + '_brouillon', CLE_MODELE = 'sitb_insp_' + SITE + '_modele', CLE_NOM = 'sitb_insp_inspecteur';
+  var GRAVITES = ['Urgente', 'À programmer', 'Observation'];
+  var EXEMPTS = ['Non accessible', "À l'arrêt (volontaire)"];
+  var modele = null, role = 'technicien', rev = null, pret = false, enCours = false, adm = null, dernierPdf = null;
+  var saisie = {}; // id équipement -> { etat, gravite, remarque, points: {id: {s, r}}, releves: {id: valeur} }
+  var ouverts = {};
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, texte) { var e = document.createElement(tag); if (cls) e.className = cls; if (texte !== undefined) e.textContent = texte; return e; }
+  function lire(cle) { try { var v = localStorage.getItem(cle); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+  function effacer(cle) { try { localStorage.removeItem(cle); } catch (e) {} }
+  function lireCode() { try { return sessionStorage.getItem(CLE_CODE) || ''; } catch (e) { return ''; } }
+  function garderCode(c) { try { if (c) sessionStorage.setItem(CLE_CODE, c); else sessionStorage.removeItem(CLE_CODE); } catch (e) {} }
+  function nb(v) { return String(v).replace('.', ','); }
+
+  function message(type, titre, liste, actions) {
+    var m = $('message'); m.textContent = ''; m.className = type || ''; m.hidden = !titre;
+    if (!titre) return;
+    m.appendChild(el('strong', '', titre));
+    if (liste && liste.length) { var ul = el('ul'); liste.forEach(function (x) { ul.appendChild(el('li', '', x)); }); m.appendChild(ul); }
+    if (actions && actions.length) { var d = el('div', 'actions'); actions.forEach(function (a) { d.appendChild(a); }); m.appendChild(d); }
+    m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  async function appeler(corps) {
+    var rep = await fetch(BASE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ code: lireCode(), site: SITE }, corps)) });
+    return rep.json();
+  }
+
+  function periode() { return (modele.periodicites || []).filter(function (p) { return p.code === $('periodicite').value; })[0]; }
+  function rang() { var p = periode(); return p ? p.rang : 0; }
+  function visible(t) { return role === 'admin' || !t.masque; }
+  function circuitsCoches() { return Array.prototype.slice.call(document.querySelectorAll('#circuits input:checked')).map(function (c) { return c.value; }); }
+  function aInspecter() {
+    var R = rang(), cs = circuitsCoches(), out = [];
+    modele.types.forEach(function (t) {
+      if (!visible(t)) return;
+      var pts = (t.points || []).filter(function (p) { return p.rang <= R; }), rel = (t.releves || []).filter(function (r) { return r.rang <= R; });
+      if (!pts.length && !rel.length) return;
+      t.equipements.forEach(function (e) { if (cs.indexOf(e.circuit) >= 0) out.push({ type: t, eq: e, points: pts, releves: rel }); });
+    });
+    return out;
+  }
+  function etatDe(id) { if (!saisie[id]) saisie[id] = { etat: 'En service', gravite: '', remarque: '', points: {}, releves: {} }; return saisie[id]; }
+  function horsPlage(r, v) {
+    if (v === undefined || v === null || String(v).trim() === '') return false;
+    var n = Number(String(v).replace(',', '.'));
+    if (!isFinite(n)) return true;
+    return (r.min !== null && r.min !== undefined && n < r.min) || (r.max !== null && r.max !== undefined && n > r.max);
+  }
+  function plage(r) { return r.min !== null && r.min !== undefined && r.max !== null && r.max !== undefined ? nb(r.min) + ' à ' + nb(r.max) : r.min !== null && r.min !== undefined ? '≥ ' + nb(r.min) : r.max !== null && r.max !== undefined ? '≤ ' + nb(r.max) : ''; }
+  function bilan(x) {
+    var s = etatDe(x.eq.id), exempt = EXEMPTS.indexOf(s.etat) >= 0, manque = 0, anomalies = 0;
+    if (!exempt) {
+      x.points.forEach(function (p) { var v = s.points[p.id]; if (!v || !v.s) manque++; else if (v.s === 'a') { anomalies++; if (!(v.r || '').trim()) manque++; } });
+      x.releves.forEach(function (r) { if (horsPlage(r, s.releves[r.id])) anomalies++; });
+    } else if (!(s.remarque || '').trim()) manque++;
+    if (!anomalies && (s.etat === 'En panne' || s.etat === 'En service avec réserve')) anomalies = 1;
+    if (anomalies && !s.gravite) manque++;
+    return { manque: manque, anomalies: anomalies, exempt: exempt };
+  }
+  function badge(x, b) {
+    var s = etatDe(x.eq.id);
+    if (b.manque) return { cls: '', txt: 'À compléter' };
+    if (b.exempt) return { cls: 'gris', txt: s.etat };
+    if (b.anomalies) return { cls: 'ko', txt: b.anomalies + ' anomalie' + (b.anomalies > 1 ? 's' : '') };
+    return { cls: 'ok', txt: 'Conforme' };
+  }
+
+  function sauver() {
+    if (!pret) return;
+    ecrire(CLE_BROUILLON, { periodicite: $('periodicite').value, date: $('date').value, heure_debut: $('heure_debut').value, heure_fin: $('heure_fin').value, circuits: circuitsCoches(), observation: $('observation').value, saisie: saisie, ouverts: ouverts });
+    ecrire(CLE_NOM, $('inspecteur').value);
+  }
+  function compter() {
+    var liste = aInspecter(), faits = 0, anom = 0;
+    liste.forEach(function (x) { var b = bilan(x); if (!b.manque) faits++; anom += b.anomalies; });
+    $('compteur').textContent = liste.length ? faits + ' / ' + liste.length + ' équipements renseignés · ' + anom + ' anomalie' + (anom > 1 ? 's' : '') : 'Cochez au moins un circuit';
+  }
+
+  function rafraichirCarte(x, d) {
+    var b = bilan(x), g = badge(x, b), sp = d.querySelector('summary .badge');
+    sp.className = 'badge ' + g.cls; sp.textContent = g.txt;
+    var gz = d.querySelector('.zone-gravite'); if (gz) gz.hidden = !b.anomalies;
+    compter(); sauver();
+  }
+
+  function carte(x) {
+    var s = etatDe(x.eq.id), d = el('details', 'bloc');
+    d.open = !!ouverts[x.eq.id];
+    d.addEventListener('toggle', function () { ouverts[x.eq.id] = d.open; sauver(); });
+    var sm = el('summary'), g = el('span'), b = el('span', 'badge');
+    g.appendChild(document.createTextNode(x.eq.designation));
+    g.appendChild(el('small', '', x.type.titre + (x.eq.serie ? ' · N° ' + x.eq.serie : '') + (x.type.masque ? ' · masqué aux utilisateurs' : '')));
+    sm.appendChild(g); sm.appendChild(b); d.appendChild(sm);
+    var corps = el('div');
+    function construireCorps() {
+      corps.textContent = '';
+      var tete = el('div', 'tete-eq'), lab = el('label', 'champ', 'État fonctionnel'), sel = el('select');
+      modele.etats.forEach(function (e) { var o = el('option', '', e); o.value = e; sel.appendChild(o); });
+      sel.value = s.etat;
+      sel.addEventListener('change', function () { s.etat = sel.value; construireCorps(); rafraichirCarte(x, d); });
+      lab.appendChild(sel); tete.appendChild(lab);
+      var exempt = EXEMPTS.indexOf(s.etat) >= 0;
+      if (!exempt && x.points.length) {
+        var tout = el('button', 'secondaire tout', 'Tout conforme'); tout.type = 'button';
+        tout.addEventListener('click', function () { x.points.forEach(function (p) { var v = s.points[p.id]; if (!v || !v.s) s.points[p.id] = { s: 'c', r: '' }; }); construireCorps(); rafraichirCarte(x, d); });
+        tete.appendChild(tout);
+      }
+      corps.appendChild(tete);
+      if (exempt) corps.appendChild(el('p', 'aide', 'Points non contrôlés. Indiquez le motif en remarque.'));
+      else {
+        x.points.forEach(function (p, i) {
+          var v = s.points[p.id] || (s.points[p.id] = { s: '', r: '' });
+          var bloc = el('div', 'point' + (i ? '' : ' premier')), ligne = el('div', 'ligne'), ch = el('div', 'choix');
+          ligne.appendChild(el('span', 'libelle', p.libelle));
+          var zone = el('textarea'); zone.placeholder = "Décrivez l'anomalie constatée"; zone.maxLength = 300; zone.value = v.r || ''; zone.hidden = v.s !== 'a';
+          zone.addEventListener('input', function () { v.r = zone.value; zone.classList.remove('invalide'); rafraichirCarte(x, d); });
+          [['c', 'Conforme', 'C'], ['a', 'Anomalie', 'A'], ['so', 'Sans objet', 'S.O.']].forEach(function (o) {
+            var bt = el('button', o[0], o[1]); bt.type = 'button'; bt.setAttribute('aria-pressed', v.s === o[0] ? 'true' : 'false'); bt.title = o[1];
+            bt.addEventListener('click', function () {
+              v.s = v.s === o[0] ? '' : o[0];
+              Array.prototype.forEach.call(ch.children, function (k) { k.setAttribute('aria-pressed', k.className === v.s ? 'true' : 'false'); });
+              zone.hidden = v.s !== 'a'; bloc.classList.remove('a-revoir'); if (v.s === 'a') zone.focus();
+              rafraichirCarte(x, d);
+            });
+            ch.appendChild(bt);
+          });
+          ligne.appendChild(ch); bloc.appendChild(ligne); bloc.appendChild(zone); corps.appendChild(bloc);
+        });
+        x.releves.forEach(function (r) {
+          var l = el('div', 'releve'), t = el('label');
+          var id = 'r_' + x.eq.id + '_' + r.id;
+          t.htmlFor = id; t.textContent = 'Relevé : ' + r.libelle;
+          var pl = plage(r), aide = el('small', '', pl ? 'Plage normale ' + pl + ' ' + r.unite : 'Valeur en ' + (r.unite || 'unités'));
+          t.appendChild(aide);
+          var inp = el('input'); inp.id = id; inp.inputMode = 'decimal'; inp.placeholder = r.unite || ''; inp.maxLength = 15; inp.value = s.releves[r.id] === undefined ? '' : s.releves[r.id];
+          function maj() { var h = horsPlage(r, inp.value); l.classList.toggle('hors', h); aide.textContent = h ? (isFinite(Number(String(inp.value).replace(',', '.'))) ? 'Hors plage (' + pl + ' ' + r.unite + ') : compté comme anomalie' : 'Valeur invalide') : (pl ? 'Plage normale ' + pl + ' ' + r.unite : 'Valeur en ' + (r.unite || 'unités')); }
+          inp.addEventListener('input', function () { s.releves[r.id] = inp.value; maj(); rafraichirCarte(x, d); });
+          maj(); l.appendChild(t); l.appendChild(inp); corps.appendChild(l);
+        });
+      }
+      var gz = el('label', 'champ zone-gravite', "Gravité de l'anomalie"), gs = el('select');
+      [''].concat(GRAVITES).forEach(function (gv) { var o = el('option', '', gv || 'Choisir'); o.value = gv; gs.appendChild(o); });
+      gs.value = s.gravite || ''; gs.addEventListener('change', function () { s.gravite = gs.value; gs.classList.remove('invalide'); rafraichirCarte(x, d); });
+      gz.appendChild(gs); gz.style.marginTop = '12px'; corps.appendChild(gz);
+      var rz = el('label', 'champ', exempt ? 'Motif (obligatoire)' : 'Remarque sur l’équipement (facultatif)'), rq = el('textarea'); rq.maxLength = 600; rq.value = s.remarque || '';
+      rq.addEventListener('input', function () { s.remarque = rq.value; rq.classList.remove('invalide'); rafraichirCarte(x, d); });
+      rz.appendChild(rq); rz.style.marginTop = '12px'; corps.appendChild(rz);
+    }
+    construireCorps(); d.appendChild(corps);
+    rafraichirCarte(x, d);
+    return d;
+  }
+
+  function rendre() {
+    var boite = $('equipements'); boite.textContent = '';
+    var liste = aInspecter();
+    if (!liste.length) { compter(); return; }
+    var parCircuit = {};
+    liste.forEach(function (x) { (parCircuit[x.eq.circuit] = parCircuit[x.eq.circuit] || []).push(x); });
+    modele.circuits.forEach(function (c) {
+      var l = parCircuit[c.id]; if (!l) return;
+      var h = el('h2', '', c.titre + ' (' + l.length + ')'); h.style.margin = '20px 0 10px';
+      boite.appendChild(h);
+      l.forEach(function (x) { boite.appendChild(carte(x)); });
+    });
+    compter();
+  }
+
+  function remplirCircuits(coches) {
+    var b = $('circuits'); b.textContent = '';
+    var R = rang();
+    modele.circuits.forEach(function (c) {
+      var n = 0;
+      modele.types.forEach(function (t) { if (!visible(t)) return; if (!(t.points || []).some(function (p) { return p.rang <= R; }) && !(t.releves || []).some(function (r) { return r.rang <= R; })) return; n += t.equipements.filter(function (e) { return e.circuit === c.id; }).length; });
+      if (!n && !(coches || []).length) { /* garde le circuit visible même vide */ }
+      var l = el('label', 'case'), i = el('input'); i.type = 'checkbox'; i.value = c.id; i.checked = (coches || []).indexOf(c.id) >= 0;
+      i.addEventListener('change', function () { rendre(); sauver(); });
+      var t = el('span', '', c.titre); t.appendChild(el('small', '', n + ' équipement' + (n > 1 ? 's' : '') + ' à cette périodicité'));
+      l.appendChild(i); l.appendChild(t); b.appendChild(l);
+    });
+  }
+
+  function aujourdhui() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function maintenant() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+  function demarrer() {
+    $('chargement').hidden = true; $('acces').hidden = true; $('form').hidden = false; $('barre').hidden = false;
+    var sel = $('periodicite'); sel.textContent = '';
+    modele.periodicites.forEach(function (p) { var o = el('option', '', p.libelle); o.value = p.code; sel.appendChild(o); });
+    var b = lire(CLE_BROUILLON) || {};
+    $('inspecteur').value = lire(CLE_NOM) || '';
+    if (b.periodicite && modele.periodicites.some(function (p) { return p.code === b.periodicite; })) sel.value = b.periodicite;
+    $('date').value = b.date || aujourdhui();
+    $('heure_debut').value = b.heure_debut || maintenant();
+    $('heure_fin').value = b.heure_fin || '';
+    $('observation').value = b.observation || '';
+    saisie = b.saisie && typeof b.saisie === 'object' ? b.saisie : {};
+    ouverts = b.ouverts || {};
+    remplirCircuits(b.circuits || []);
+    pret = true; rendre();
+  }
+
+  async function connecter() {
+    if (!lireCode()) { $('chargement').hidden = true; $('acces').hidden = false; return; }
+    $('chargement').hidden = false; $('acces').hidden = true;
+    try {
+      var r = await appeler({ action: 'modele' });
+      if (r.acces === false) { garderCode(''); $('chargement').hidden = true; $('acces').hidden = false; message('erreur', 'Mot de passe incorrect.'); return; }
+      if (!r.ok || !r.modele) throw new Error('modele');
+      modele = r.modele; role = r.role || 'technicien'; rev = r.rev; ecrire(CLE_MODELE, modele);
+      $('bandeau-admin').hidden = role !== 'admin';
+    } catch (e) {
+      modele = lire(CLE_MODELE);
+      if (!modele) { $('chargement').hidden = true; $('acces').hidden = false; message('erreur', 'Service indisponible : vérifiez le réseau puis réessayez.'); return; }
+      message('', 'Hors ligne : modèle enregistré utilisé. La saisie reste possible, l’enregistrement demandera du réseau.');
+    }
+    if (!pret) demarrer(); else { remplirCircuits(circuitsCoches()); rendre(); }
+  }
+
+  function verifier() {
+    var erreurs = [], premier = null;
+    ['inspecteur', 'date', 'heure_debut', 'heure_fin'].forEach(function (id) { var f = $(id); f.classList.toggle('invalide', !f.value.trim()); if (!f.value.trim()) premier = premier || f; });
+    if (!$('inspecteur').value.trim()) erreurs.push('Indiquez le nom du technicien inspecteur');
+    if (!$('heure_debut').value || !$('heure_fin').value) erreurs.push('Heures de début et de fin obligatoires');
+    else if ($('heure_fin').value < $('heure_debut').value) { erreurs.push("L'heure de fin doit suivre l'heure de début"); premier = premier || $('heure_fin'); }
+    var liste = aInspecter();
+    if (!circuitsCoches().length) { erreurs.push('Cochez au moins un circuit'); premier = premier || $('circuits'); }
+    else if (!liste.length) erreurs.push('Aucun équipement à inspecter pour ces circuits et cette périodicité');
+    var incomplets = liste.filter(function (x) { return bilan(x).manque; });
+    if (incomplets.length) {
+      erreurs.push(incomplets.length + ' équipement(s) à compléter : ' + incomplets.slice(0, 4).map(function (x) { return x.eq.designation; }).join(', ') + (incomplets.length > 4 ? '…' : ''));
+      incomplets.forEach(function (x) { ouverts[x.eq.id] = true; });
+      rendre();
+      var c = document.querySelector('#equipements .badge:not(.ok):not(.ko):not(.gris)');
+      premier = premier || (c && c.closest('details'));
+    }
+    return { erreurs: erreurs, premier: premier, liste: liste };
+  }
+
+  function corpsEnvoi(action, liste) {
+    var eqs = {};
+    liste.forEach(function (x) { eqs[x.eq.id] = saisie[x.eq.id]; });
+    return { action: action, inspecteur: $('inspecteur').value.trim(), periodicite: $('periodicite').value, date: $('date').value, heure_debut: $('heure_debut').value, heure_fin: $('heure_fin').value, circuits: circuitsCoches(), observation: $('observation').value, equipements: eqs };
+  }
+
+  function telecharger(b64, nom) {
+    var bin = atob(b64), oct = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) oct[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([oct], { type: 'application/pdf' }));
+    var a = document.createElement('a'); a.href = url; a.download = nom + '.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  async function envoyer(action) {
+    if (enCours) return;
+    var v = verifier();
+    if (v.erreurs.length) { message('erreur', 'Inspection incomplète', v.erreurs); if (v.premier) setTimeout(function () { v.premier.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400); return; }
+    enCours = true; $('btn-envoyer').disabled = true; $('btn-apercu').disabled = true;
+    message('', action === 'apercu' ? 'Préparation de l’aperçu…' : 'Enregistrement et création du PDF…');
+    try {
+      var r = await appeler(corpsEnvoi(action, v.liste));
+      if (r.acces === false) { garderCode(''); message('erreur', 'Accès refusé : reconnectez-vous.'); return; }
+      if (!r.ok) { message('erreur', 'Inspection refusée', r.erreurs || ['Erreur inconnue']); return; }
+      if (action === 'apercu') { telecharger(r.pdf_base64, 'apercu-inspection'); message('', 'Aperçu téléchargé. Rien n’a été enregistré.'); return; }
+      dernierPdf = { b64: r.pdf_base64, ref: r.reference };
+      var bt = el('button', 'secondaire', 'Télécharger le PDF'); bt.type = 'button'; bt.addEventListener('click', function () { telecharger(dernierPdf.b64, dernierPdf.ref); });
+      var nv = el('button', 'secondaire', 'Nouvelle inspection'); nv.type = 'button'; nv.addEventListener('click', function () { vider(true); });
+      var res = r.resume || {};
+      message('succes', 'Inspection enregistrée : ' + r.reference, [res.equipements + ' équipement(s) inspecté(s), ' + res.anomalies + ' anomalie(s)' + (res.urgentes ? ', dont ' + res.urgentes + ' urgente(s)' : '') + '.', r.registre_ok === false ? 'Attention : le registre n’a pas pu être mis à jour. Gardez le PDF et prévenez l’administrateur.' : 'Ajoutée au registre des inspections.'], [bt, nv]);
+      effacer(CLE_BROUILLON);
+    } catch (e) {
+      message('erreur', 'Envoi impossible', ['Vérifiez le réseau puis réessayez. Votre saisie est conservée sur cet appareil.']);
+    } finally { enCours = false; $('btn-envoyer').disabled = false; $('btn-apercu').disabled = false; }
+  }
+
+  function vider(sansConfirmer) {
+    if (!sansConfirmer && !window.confirm('Effacer toute la saisie de cette inspection ?')) return;
+    effacer(CLE_BROUILLON); saisie = {}; ouverts = {};
+    $('observation').value = ''; $('heure_debut').value = maintenant(); $('heure_fin').value = ''; $('date').value = aujourdhui();
+    remplirCircuits([]); rendre(); if (sansConfirmer) message('', ''); window.scrollTo(0, 0);
+  }
+
+  /* ---------- Administration ---------- */
+  function nouvelId(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+  function saisieAdm(ph, valeur, cb, type) { var i = el('input'); i.placeholder = ph; i.setAttribute('aria-label', ph); if (type) i.inputMode = type; i.value = valeur === null || valeur === undefined ? '' : valeur; i.addEventListener('input', function () { cb(i.value); }); return i; }
+  function selectPer(v, cb) { var s = el('select'); s.setAttribute('aria-label', 'Périodicité'); adm.periodicites.forEach(function (p) { var o = el('option', '', p.libelle); o.value = String(p.rang); s.appendChild(o); }); s.value = String(v || 1); s.addEventListener('change', function () { cb(Number(s.value)); }); return s; }
+  function bouton(txt, titre, cb) { var b = el('button', 'retirer', txt); b.type = 'button'; b.title = titre; b.setAttribute('aria-label', titre); b.addEventListener('click', cb); return b; }
+  function selectCircuit(v, cb) {
+    var s = el('select'); s.setAttribute('aria-label', 'Circuit'); s.className = 'sel-circuit';
+    function remplir() { var cur = s.value || v; s.textContent = ''; var o0 = el('option', '', 'Circuit'); o0.value = ''; s.appendChild(o0); adm.circuits.forEach(function (c) { var o = el('option', '', c.titre || 'Sans nom'); o.value = c.id; s.appendChild(o); }); s.value = cur; }
+    s._remplir = remplir; remplir(); s.addEventListener('change', function () { v = s.value; cb(s.value); }); return s;
+  }
+  function majSelectsCircuits() { Array.prototype.forEach.call(document.querySelectorAll('.sel-circuit'), function (s) { s._remplir(); }); }
+  function afficherCircuits() {
+    var b = $('adm-circuits'); b.textContent = '';
+    adm.circuits.forEach(function (c) {
+      var l = el('div', 'adm-ligne adm-ci');
+      l.appendChild(saisieAdm('Nom du circuit', c.titre, function (v) { c.titre = v; majSelectsCircuits(); }));
+      l.appendChild(bouton('×', 'Supprimer le circuit', function () {
+        var utilise = adm.types.some(function (t) { return t.equipements.some(function (e) { return e.circuit === c.id; }); });
+        if (utilise) { window.alert('Ce circuit est utilisé par des équipements : changez-les de circuit avant de le supprimer.'); return; }
+        adm.circuits.splice(adm.circuits.indexOf(c), 1); afficherCircuits(); majSelectsCircuits();
+      }));
+      b.appendChild(l);
+    });
+  }
+  function afficherVisibles() {
+    var b = $('adm-visibles'); b.textContent = '';
+    adm.types.forEach(function (t) {
+      var l = el('label', 'case'), c = el('input'); c.type = 'checkbox'; c.checked = !t.masque;
+      c.addEventListener('change', function () { if (c.checked) delete t.masque; else t.masque = true; });
+      l.appendChild(c); l.appendChild(document.createTextNode(t.titre || 'Sans nom')); b.appendChild(l);
+    });
+  }
+  function blocType(t) {
+    var d = el('details', 'bloc'), sm = el('summary'), titre = el('span', '', t.titre || 'Sans nom');
+    sm.appendChild(titre); sm.appendChild(el('span', 'badge', t.equipements.length + ' éq.')); d.appendChild(sm);
+    var nom = el('label', 'champ', 'Nom du sous-système'); nom.appendChild(saisieAdm('Nom', t.titre, function (v) { t.titre = v; titre.textContent = v || 'Sans nom'; afficherVisibles(); })); d.appendChild(nom);
+    d.appendChild(el('h3', '', "Points d'inspection"));
+    var pts = el('div'); d.appendChild(pts);
+    function rPts() { pts.textContent = ''; t.points.forEach(function (p) { var l = el('div', 'adm-ligne adm-pt'); l.appendChild(saisieAdm('Point à contrôler', p.libelle, function (v) { p.libelle = v; })); l.appendChild(selectPer(p.rang, function (v) { p.rang = v; })); l.appendChild(bouton('×', 'Supprimer le point', function () { t.points.splice(t.points.indexOf(p), 1); rPts(); })); pts.appendChild(l); }); }
+    rPts();
+    var ap = el('button', 'secondaire', 'Ajouter un point'); ap.type = 'button'; ap.addEventListener('click', function () { t.points.push({ id: nouvelId(t.id + '_p'), libelle: '', rang: 1 }); rPts(); }); d.appendChild(ap);
+    d.appendChild(el('h3', '', 'Relevés chiffrés (libellé, unité, min, max, périodicité)'));
+    var rls = el('div'); d.appendChild(rls);
+    function rRel() { rls.textContent = ''; t.releves.forEach(function (r) { var l = el('div', 'adm-ligne adm-rl'); l.appendChild(saisieAdm('Relevé', r.libelle, function (v) { r.libelle = v; })); l.appendChild(saisieAdm('Unité', r.unite, function (v) { r.unite = v; })); l.appendChild(saisieAdm('Min', r.min, function (v) { r.min = v; }, 'decimal')); l.appendChild(saisieAdm('Max', r.max, function (v) { r.max = v; }, 'decimal')); l.appendChild(selectPer(r.rang, function (v) { r.rang = v; })); l.appendChild(bouton('×', 'Supprimer le relevé', function () { t.releves.splice(t.releves.indexOf(r), 1); rRel(); })); rls.appendChild(l); }); }
+    rRel();
+    var ar = el('button', 'secondaire', 'Ajouter un relevé'); ar.type = 'button'; ar.addEventListener('click', function () { t.releves.push({ id: nouvelId(t.id + '_r'), libelle: '', unite: '', min: null, max: null, rang: 1 }); rRel(); }); d.appendChild(ar);
+    d.appendChild(el('h3', '', 'Équipements (désignation, n° de série, circuit)'));
+    var eqs = el('div'); d.appendChild(eqs);
+    function rEq() { eqs.textContent = ''; t.equipements.forEach(function (e) { var l = el('div', 'adm-ligne adm-eq'); l.appendChild(saisieAdm('Désignation', e.designation, function (v) { e.designation = v; })); l.appendChild(saisieAdm('N° de série', e.serie, function (v) { e.serie = v; })); l.appendChild(selectCircuit(e.circuit, function (v) { e.circuit = v; })); l.appendChild(bouton('×', "Supprimer l'équipement", function () { t.equipements.splice(t.equipements.indexOf(e), 1); rEq(); })); eqs.appendChild(l); }); }
+    rEq();
+    var ae = el('button', 'secondaire', 'Ajouter un équipement'); ae.type = 'button'; ae.addEventListener('click', function () { t.equipements.push({ id: nouvelId(t.id + '_e'), designation: '', serie: '', circuit: '' }); rEq(); }); d.appendChild(ae);
+    var sup = el('button', 'secondaire danger', 'Supprimer ce sous-système'); sup.type = 'button'; sup.style.display = 'block'; sup.style.marginTop = '14px';
+    sup.addEventListener('click', function () { if (!window.confirm('Supprimer « ' + (t.titre || 'Sans nom') + ' » et ses équipements ?')) return; adm.types.splice(adm.types.indexOf(t), 1); d.remove(); afficherVisibles(); });
+    d.appendChild(sup);
+    return d;
+  }
+  function ouvrirAdmin() {
+    adm = JSON.parse(JSON.stringify(modele));
+    $('adm-titre').value = adm.titre || '';
+    afficherCircuits(); afficherVisibles();
+    var c = $('adm-types'); c.textContent = ''; adm.types.forEach(function (t) { c.appendChild(blocType(t)); });
+    $('form').hidden = true; $('barre').hidden = true; $('admin').hidden = false; $('bandeau-admin').hidden = true; message('', ''); window.scrollTo(0, 0);
+  }
+  function fermerAdmin() { $('admin').hidden = true; $('form').hidden = false; $('barre').hidden = false; $('bandeau-admin').hidden = role !== 'admin'; adm = null; }
+  async function enregistrerModele() {
+    if (enCours) return;
+    adm.titre = $('adm-titre').value;
+    enCours = true; $('adm-enregistrer').disabled = true;
+    try {
+      var r = await appeler({ action: 'enregistrer_modele', rev: rev, modele: adm });
+      if (!r.ok) { message('erreur', 'Modèle refusé', r.erreurs || ['Erreur inconnue']); return; }
+      rev = r.rev; modele = JSON.parse(JSON.stringify(adm)); modele.types.forEach(function (t) { t.releves.forEach(function (x) { ['min', 'max'].forEach(function (k) { x[k] = x[k] === '' || x[k] === null || x[k] === undefined ? null : Number(String(x[k]).replace(',', '.')); }); }); });
+      ecrire(CLE_MODELE, modele); fermerAdmin(); remplirCircuits(circuitsCoches()); rendre();
+      message('succes', 'Modèle enregistré.');
+    } catch (e) { message('erreur', 'Enregistrement impossible', ['Vérifiez le réseau puis réessayez.']); }
+    finally { enCours = false; $('adm-enregistrer').disabled = false; }
+  }
+
+  /* ---------- Événements ---------- */
+  $('form-acces').addEventListener('submit', function (e) { e.preventDefault(); garderCode($('code').value.trim()); $('code').value = ''; message('', ''); connecter(); });
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('periodicite').addEventListener('change', function () { remplirCircuits(circuitsCoches()); rendre(); sauver(); });
+  ['date', 'heure_debut', 'heure_fin', 'observation', 'inspecteur'].forEach(function (id) { $(id).addEventListener('input', function () { $(id).classList.remove('invalide'); sauver(); }); });
+  $('btn-envoyer').addEventListener('click', function () { envoyer('inspection'); });
+  $('btn-apercu').addEventListener('click', function () { envoyer('apercu'); });
+  $('btn-vider').addEventListener('click', function () { vider(false); });
+  $('btn-haut').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('btn-admin').addEventListener('click', ouvrirAdmin);
+  $('adm-fermer').addEventListener('click', fermerAdmin);
+  $('adm-enregistrer').addEventListener('click', enregistrerModele);
+  $('adm-ajout-circuit').addEventListener('click', function () { adm.circuits.push({ id: nouvelId('c'), titre: 'Nouveau circuit' }); afficherCircuits(); majSelectsCircuits(); });
+  $('adm-ajout-type').addEventListener('click', function () { var t = { id: nouvelId('t'), titre: 'Nouveau sous-système', points: [], releves: [], equipements: [] }; adm.types.push(t); var d = blocType(t); d.open = true; $('adm-types').appendChild(d); afficherVisibles(); });
+  connecter();
+})();
+</script>
+</body>
+</html>
