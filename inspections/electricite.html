@@ -148,9 +148,8 @@
         <label class="champ">Technicien inspecteur<input id="inspecteur" maxlength="80" autocomplete="name" required></label>
         <label class="champ">Périodicité de la visite<select id="periodicite" required></select></label>
         <label class="champ large">Date<input id="date" type="date" required></label>
-        <label class="champ">Heure de début<input id="heure_debut" type="time" required></label>
-        <label class="champ">Heure de fin<input id="heure_fin" type="time" required></label>
       </div>
+      <p class="aide" style="margin:10px 0 0">L’heure est enregistrée automatiquement à la création du rapport.</p>
     </section>
     <section>
       <h2>Circuits inspectés</h2>
@@ -251,7 +250,7 @@
 
   function sauver() {
     if (!pret) return;
-    ecrire(CLE_BROUILLON, { periodicite: $('periodicite').value, date: $('date').value, heure_debut: $('heure_debut').value, heure_fin: $('heure_fin').value, circuits: circuitsCoches(), observation: $('observation').value, saisie: saisie, ouverts: ouverts });
+    ecrire(CLE_BROUILLON, { periodicite: $('periodicite').value, date: $('date').value, circuits: circuitsCoches(), observation: $('observation').value, saisie: saisie, ouverts: ouverts });
     ecrire(CLE_NOM, $('inspecteur').value);
   }
   function compter() {
@@ -365,7 +364,6 @@
   }
 
   function aujourdhui() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function maintenant() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
 
   function demarrer() {
     $('chargement').hidden = true; $('acces').hidden = true; $('form').hidden = false; $('barre').hidden = false;
@@ -375,8 +373,6 @@
     $('inspecteur').value = lire(CLE_NOM) || '';
     if (b.periodicite && modele.periodicites.some(function (p) { return p.code === b.periodicite; })) sel.value = b.periodicite;
     $('date').value = b.date || aujourdhui();
-    $('heure_debut').value = b.heure_debut || maintenant();
-    $('heure_fin').value = b.heure_fin || '';
     $('observation').value = b.observation || '';
     saisie = b.saisie && typeof b.saisie === 'object' ? b.saisie : {};
     ouverts = b.ouverts || {};
@@ -403,10 +399,8 @@
 
   function verifier() {
     var erreurs = [], premier = null;
-    ['inspecteur', 'date', 'heure_debut', 'heure_fin'].forEach(function (id) { var f = $(id); f.classList.toggle('invalide', !f.value.trim()); if (!f.value.trim()) premier = premier || f; });
+    ['inspecteur', 'date'].forEach(function (id) { var f = $(id); f.classList.toggle('invalide', !f.value.trim()); if (!f.value.trim()) premier = premier || f; });
     if (!$('inspecteur').value.trim()) erreurs.push('Indiquez le nom du technicien inspecteur');
-    if (!$('heure_debut').value || !$('heure_fin').value) erreurs.push('Heures de début et de fin obligatoires');
-    else if ($('heure_fin').value < $('heure_debut').value) { erreurs.push("L'heure de fin doit suivre l'heure de début"); premier = premier || $('heure_fin'); }
     var liste = aInspecter();
     if (!circuitsCoches().length) { erreurs.push('Cochez au moins un circuit'); premier = premier || $('circuits'); }
     else if (!liste.length) erreurs.push('Aucun équipement à inspecter pour ces circuits et cette périodicité');
@@ -424,7 +418,7 @@
   function corpsEnvoi(action, liste) {
     var eqs = {};
     liste.forEach(function (x) { eqs[x.eq.id] = saisie[x.eq.id]; });
-    return { action: action, inspecteur: $('inspecteur').value.trim(), periodicite: $('periodicite').value, date: $('date').value, heure_debut: $('heure_debut').value, heure_fin: $('heure_fin').value, circuits: circuitsCoches(), observation: $('observation').value, equipements: eqs };
+    return { action: action, inspecteur: $('inspecteur').value.trim(), periodicite: $('periodicite').value, date: $('date').value, circuits: circuitsCoches(), observation: $('observation').value, equipements: eqs };
   }
 
   function telecharger(b64, nom) {
@@ -460,7 +454,7 @@
   function vider(sansConfirmer) {
     if (!sansConfirmer && !window.confirm('Effacer toute la saisie de cette inspection ?')) return;
     effacer(CLE_BROUILLON); saisie = {}; ouverts = {};
-    $('observation').value = ''; $('heure_debut').value = maintenant(); $('heure_fin').value = ''; $('date').value = aujourdhui();
+    $('observation').value = ''; $('date').value = aujourdhui();
     remplirCircuits([]); rendre(); if (sansConfirmer) message('', ''); window.scrollTo(0, 0);
   }
 
@@ -546,7 +540,7 @@
   $('form-acces').addEventListener('submit', function (e) { e.preventDefault(); garderCode($('code').value.trim()); $('code').value = ''; message('', ''); connecter(); });
   $('form').addEventListener('submit', function (e) { e.preventDefault(); });
   $('periodicite').addEventListener('change', function () { remplirCircuits(circuitsCoches()); rendre(); sauver(); });
-  ['date', 'heure_debut', 'heure_fin', 'observation', 'inspecteur'].forEach(function (id) { $(id).addEventListener('input', function () { $(id).classList.remove('invalide'); sauver(); }); });
+  ['date', 'observation', 'inspecteur'].forEach(function (id) { $(id).addEventListener('input', function () { $(id).classList.remove('invalide'); sauver(); }); });
   $('btn-envoyer').addEventListener('click', function () { envoyer('inspection'); });
   $('btn-apercu').addEventListener('click', function () { envoyer('apercu'); });
   $('btn-vider').addEventListener('click', function () { vider(false); });
